@@ -44,6 +44,11 @@ var matchTests = []MatchTest{
 	{"a[!a][!a][!a]b", "a☺b", false, nil},
 	{"[a-ζ]*", "α", true, nil},
 	{"*[a-ζ]", "A", false, nil},
+	// * must advance over whole runes, not bytes
+	{"*[!é]", "é", false, nil},
+	{"*[!é]", "aé", false, nil},
+	{"*[!é]", "éa", true, nil},
+	{"*?", "é", true, nil},
 	{"a?b", "a/b", true, nil},
 	{"a*b", "a/b", true, nil},
 	{"[\\]a]", "]", true, nil},
