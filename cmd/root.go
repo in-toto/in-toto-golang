@@ -64,9 +64,13 @@ func loadKeyFromSpireSocket() error {
 			return fmt.Errorf("failed to write spiffe intermediate cert to %s: %w", certFile, err)
 		}
 
-		defer certOut.Close()
-		if err := pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: c.Raw}); err != nil {
-			return fmt.Errorf("failed to encode spiffe intermediate cert: %w", err)
+		encodeErr := pem.Encode(certOut, &pem.Block{Type: "CERTIFICATE", Bytes: c.Raw})
+		closeErr := certOut.Close()
+		if encodeErr != nil {
+			return fmt.Errorf("failed to encode spiffe intermediate cert: %w", encodeErr)
+		}
+		if closeErr != nil {
+			return fmt.Errorf("failed to close spiffe intermediate cert %s: %w", certFile, closeErr)
 		}
 	}
 
